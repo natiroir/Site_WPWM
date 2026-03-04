@@ -1,0 +1,26 @@
+# Django
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+db.sqlite3
+*.log
+
+# Environnement virtuel
+venv/
+.env
+
+# Tailwind CLI (binaires trop gros pour GitHub)
+.django_tailwind_cli/
+
+# Fichiers statiques collectés
+static/
+media/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
