@@ -1,0 +1,169 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+
+<div class="relative rounded-2xl border border-white/20 bg-white/5 backdrop-blur-sm p-6 md:p-8 shadow-xl">
+
+    <div class="flex flex-col md:flex-row gap-8">
+
+        <!-- Photo principale -->
+        <div class="flex-shrink-0 flex justify-center md:justify-start">
+            {% if chien.photo %}
+                {% image chien.photo fill-300x380 as img %}
+                {% if chien.lofselect_url %}
+                <a href="{{ chien.lofselect_url }}" target="_blank" rel="noopener noreferrer"
+                   title="Voir la fiche LOFSELECT"
+                   class="block group relative">
+                    <img src="{{ img.url }}" alt="{{ chien.title }}"
+                         class="w-56 h-72 object-cover rounded-2xl border border-white/30 shadow-lg
+                                group-hover:brightness-75 transition duration-300">
+                    <span class="absolute bottom-3 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100
+                                 transition duration-300 bg-black/70 text-white text-xs px-3 py-1 rounded-full whitespace-nowrap">
+                        Voir sur LOFSELECT
+                    </span>
+                </a>
+                {% else %}
+                <img src="{{ img.url }}" alt="{{ chien.title }}"
+                     class="w-56 h-72 object-cover rounded-2xl border border-white/30 shadow-lg">
+                {% endif %}
+            {% else %}
+                <div class="w-56 h-72 rounded-2xl border border-white/20 bg-white/10 flex items-center justify-center">
+                    <span class="text-gray-500 text-sm">Pas de photo</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Infos principales -->
+        <div class="flex-1 flex flex-col justify-between">
+            <div>
+                <!-- Nom -->
+                <h2 class="section-title text-3xl md:text-4xl text-white mb-1">
+                    <a href="{% pageurl chien %}" class="hover:text-gray-300 transition">{{ chien.title }}</a>
+                </h2>
+
+                <!-- Nom affixe -->
+                {% if chien.nom_affixe %}
+                <p class="text-gray-400 text-sm tracking-widest uppercase mb-4">{{ chien.nom_affixe }}</p>
+                {% endif %}
+
+                <!-- Badges sexe / âge -->
+                <div class="flex flex-wrap gap-2 mb-5">
+                    {% if chien.sexe %}
+                    <span class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-full border
+                                 {% if chien.sexe == 'M' %}border-blue-400/50 text-blue-300 bg-blue-900/30{% else %}border-pink-400/50 text-pink-300 bg-pink-900/30{% endif %}">
+                        {% if chien.sexe == 'M' %}♂ Mâle{% else %}♀ Femelle{% endif %}
+                    </span>
+                    {% endif %}
+                    {% if chien.age %}
+                    <span class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full border border-white/20 text-gray-300 bg-white/5">
+                        {{ chien.age }} {% if chien.age == 1 %}an{% else %}ans{% endif %}
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Macarons statuts -->
+                {% if chien.ne_elevage or chien.importe or chien.disponible_saillie %}
+                <div class="flex flex-wrap gap-2 mb-5">
+                    {% if chien.ne_elevage %}
+                    <span class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full
+                                 bg-[#0a192f] border border-[#1e3a5f] text-blue-200 tracking-wide">
+                        Né à l'élevage
+                    </span>
+                    {% endif %}
+                    {% if chien.importe %}
+                    <span class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full
+                                 bg-[#0f1f38] border border-[#2a4a7f] text-sky-300 tracking-wide">
+                        Importé
+                    </span>
+                    {% endif %}
+                    {% if chien.disponible_saillie %}
+                    <span class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full
+                                 bg-[#0d1b2e] border border-white/30 text-white tracking-wide">
+                        Disponible pour saillie
+                    </span>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Description -->
+                {% if chien.description %}
+                <div class="prose prose-invert prose-sm max-w-none text-gray-300 leading-relaxed">
+                    {{ chien.description|richtext }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Séparateur parents -->
+    {% if chien.pere_nom or chien.mere_nom %}
+    <hr class="border-white/10 mt-6 mb-5">
+
+    <div class="flex flex-wrap gap-6">
+
+        <!-- Père -->
+        {% if chien.pere_nom %}
+        <div class="flex flex-col items-center gap-2">
+            {% if chien.pere_photo %}
+                {% image chien.pere_photo fill-80x80 as pere_img %}
+                {% if chien.pere_page %}
+                <a href="{% pageurl chien.pere_page %}" class="group">
+                    <img src="{{ pere_img.url }}" alt="{{ chien.pere_nom }}"
+                         class="w-16 h-16 rounded-full object-cover border-2 border-white/30
+                                group-hover:border-white/70 transition">
+                </a>
+                {% else %}
+                <img src="{{ pere_img.url }}" alt="{{ chien.pere_nom }}"
+                     class="w-16 h-16 rounded-full object-cover border-2 border-white/30">
+                {% endif %}
+            {% else %}
+                <div class="w-16 h-16 rounded-full border-2 border-white/20 bg-white/5 flex items-center justify-center">
+                    <span class="text-gray-500 text-xs">🐾</span>
+                </div>
+            {% endif %}
+            {% if chien.pere_page %}
+            <a href="{% pageurl chien.pere_page %}" class="text-xs text-gray-400 hover:text-white transition text-center">
+                <span class="text-gray-500">Père</span> | <span class="text-gray-200">{{ chien.pere_nom }}</span>
+            </a>
+            {% else %}
+            <p class="text-xs text-center">
+                <span class="text-gray-500">Père</span> | <span class="text-gray-200">{{ chien.pere_nom }}</span>
+            </p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Mère -->
+        {% if chien.mere_nom %}
+        <div class="flex flex-col items-center gap-2">
+            {% if chien.mere_photo %}
+                {% image chien.mere_photo fill-80x80 as mere_img %}
+                {% if chien.mere_page %}
+                <a href="{% pageurl chien.mere_page %}" class="group">
+                    <img src="{{ mere_img.url }}" alt="{{ chien.mere_nom }}"
+                         class="w-16 h-16 rounded-full object-cover border-2 border-white/30
+                                group-hover:border-white/70 transition">
+                </a>
+                {% else %}
+                <img src="{{ mere_img.url }}" alt="{{ chien.mere_nom }}"
+                     class="w-16 h-16 rounded-full object-cover border-2 border-white/30">
+                {% endif %}
+            {% else %}
+                <div class="w-16 h-16 rounded-full border-2 border-white/20 bg-white/5 flex items-center justify-center">
+                    <span class="text-gray-500 text-xs">🐾</span>
+                </div>
+            {% endif %}
+            {% if chien.mere_page %}
+            <a href="{% pageurl chien.mere_page %}" class="text-xs text-gray-400 hover:text-white transition text-center">
+                <span class="text-gray-500">Mère</span> | <span class="text-gray-200">{{ chien.mere_nom }}</span>
+            </a>
+            {% else %}
+            <p class="text-xs text-center">
+                <span class="text-gray-500">Mère</span> | <span class="text-gray-200">{{ chien.mere_nom }}</span>
+            </p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+    {% endif %}
+
+</div>

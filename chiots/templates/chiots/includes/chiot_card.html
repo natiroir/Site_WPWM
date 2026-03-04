@@ -1,0 +1,58 @@
+{% load wagtailimages_tags %}
+
+<div class="relative rounded-2xl border border-white/20 bg-white/5 overflow-hidden shadow-lg flex flex-col">
+
+    <!-- Photo -->
+    <div class="relative">
+        {% if chiot.photo %}
+            {% image chiot.photo fill-300x280 as img %}
+            <img src="{{ img.url }}" alt="{{ chiot.nom }}"
+                 class="w-full h-44 object-cover">
+        {% else %}
+            <div class="w-full h-44 bg-white/5 flex items-center justify-center">
+                <span class="text-gray-600 text-xs">Pas de photo</span>
+            </div>
+        {% endif %}
+
+        <!-- Badge sexe -->
+        <span class="absolute top-2 right-2 text-xs font-bold px-2 py-0.5 rounded-full
+                     {% if chiot.sexe == 'M' %}bg-blue-900/80 border border-blue-400/50 text-blue-200
+                     {% else %}bg-pink-900/80 border border-pink-400/50 text-pink-200{% endif %}">
+            {% if chiot.sexe == 'M' %}♂ mâle{% else %}♀ femelle{% endif %}
+        </span>
+
+        <!-- Badge statut -->
+        {% if chiot.statut == 'reserve' %}
+        <span class="absolute top-2 left-2 text-xs font-bold px-2 py-0.5 rounded-full
+                     bg-amber-900/80 border border-amber-400/50 text-amber-200">
+            Réservé
+        </span>
+        {% elif chiot.statut == 'vendu' %}
+        <span class="absolute top-2 left-2 text-xs font-bold px-2 py-0.5 rounded-full
+                     bg-gray-800/90 border border-gray-500/50 text-gray-400">
+            Vendu
+        </span>
+        {% endif %}
+    </div>
+
+    <!-- Infos -->
+    <div class="p-4 flex-1 flex flex-col gap-1">
+        <p class="text-white font-semibold text-sm leading-tight">
+            {{ chiot.nom|default:"—" }}
+        </p>
+        {% if chiot.nom_affixe %}
+        <p class="text-gray-400 text-xs">{{ chiot.nom_affixe }}</p>
+        {% endif %}
+        {% if chiot.couleur_yeux %}
+        <p class="text-gray-300 text-xs">
+            <span class="text-gray-500">Yeux :</span> {{ chiot.couleur_yeux }}
+        </p>
+        {% endif %}
+        {% if chiot.robe %}
+        <p class="text-gray-300 text-xs">
+            <span class="text-gray-500">Robe :</span> {{ chiot.robe }}
+        </p>
+        {% endif %}
+    </div>
+
+</div>

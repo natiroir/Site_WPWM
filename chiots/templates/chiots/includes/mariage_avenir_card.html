@@ -1,0 +1,78 @@
+{% load wagtailimages_tags wagtailcore_tags %}
+
+<div class="rounded-2xl border border-white/20 bg-white/5 backdrop-blur-sm shadow-xl overflow-hidden">
+    <div class="flex flex-col md:flex-row">
+
+        <!-- Image -->
+        <div class="md:w-[580px] lg:w-[680px] flex-shrink-0 flex items-center justify-center bg-black/20">
+            {% if mariage.image %}
+                {% image mariage.image original as img %}
+                <img src="{{ img.url }}" alt="{{ mariage.title }}"
+                     class="w-full h-auto object-contain">
+            {% else %}
+                <div class="w-full h-64 bg-white/5 flex items-center justify-center">
+                    <span class="text-gray-500 text-sm">Pas d'image</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Infos -->
+        <div class="flex-1 p-6 md:p-8">
+            <h2 class="section-title text-2xl md:text-3xl text-white mb-3">
+                {% if mariage.pere %}{{ mariage.pere.title }}{% else %}—{% endif %}
+                <span class="text-white/40 font-light mx-1">|</span>
+                {% if mariage.mere %}{{ mariage.mere.title }}{% else %}—{% endif %}
+            </h2>
+
+            {% if mariage.date_prevue %}
+            <p class="text-gray-300 text-sm mb-4">
+                <span class="text-gray-500">Date de naissance prévue :</span>
+                {{ mariage.date_prevue|date:"d / m / Y" }}
+            </p>
+            {% endif %}
+
+            {% if mariage.description %}
+            <div class="prose prose-invert prose-sm max-w-none text-gray-300 leading-relaxed mb-4">
+                {{ mariage.description|richtext }}
+            </div>
+            {% endif %}
+
+            <!-- Photos des parents -->
+            <div class="flex flex-wrap gap-6 mt-4">
+                {% if mariage.pere %}
+                <div class="flex flex-col items-center gap-1">
+                    {% if mariage.pere.photo %}
+                        {% image mariage.pere.photo fill-64x64 as pere_img %}
+                        <a href="{% pageurl mariage.pere %}" class="group">
+                            <img src="{{ pere_img.url }}" alt="{{ mariage.pere.title }}"
+                                 class="w-14 h-14 rounded-full object-cover border-2 border-white/30 group-hover:border-white/70 transition">
+                        </a>
+                    {% else %}
+                        <div class="w-14 h-14 rounded-full border-2 border-white/20 bg-white/5"></div>
+                    {% endif %}
+                    <p class="text-xs text-center">
+                        <span class="text-gray-500">Père</span> | <span class="text-gray-200">{{ mariage.pere.title }}</span>
+                    </p>
+                </div>
+                {% endif %}
+
+                {% if mariage.mere %}
+                <div class="flex flex-col items-center gap-1">
+                    {% if mariage.mere.photo %}
+                        {% image mariage.mere.photo fill-64x64 as mere_img %}
+                        <a href="{% pageurl mariage.mere %}" class="group">
+                            <img src="{{ mere_img.url }}" alt="{{ mariage.mere.title }}"
+                                 class="w-14 h-14 rounded-full object-cover border-2 border-white/30 group-hover:border-white/70 transition">
+                        </a>
+                    {% else %}
+                        <div class="w-14 h-14 rounded-full border-2 border-white/20 bg-white/5"></div>
+                    {% endif %}
+                    <p class="text-xs text-center">
+                        <span class="text-gray-500">Mère</span> | <span class="text-gray-200">{{ mariage.mere.title }}</span>
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

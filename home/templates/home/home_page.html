@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block body_class %}template-homepage{% endblock %}
+
+{% block hero %}
+<div class="pt-32 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col items-center justify-center">
+    <h1 class="text-6xl md:text-8xl text-center mb-4 font-serif text-white tracking-widest uppercase leading-tight" style="text-shadow: 0 0 20px rgba(255,255,255,0.2);">
+        {{ page.main_title|linebreaksbr }}
+    </h1>
+    <p class="text-xl md:text-2xl text-center text-white font-medium tracking-wide">
+        {{ page.subtitle }}
+    </p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="relative">
+    <!-- CONTENU DYNAMIQUE (StreamField) -->
+    <div class="space-y-24 py-16">
+        {% for block in page.content_blocks %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center max-w-6xl mx-auto px-4">
+                
+                <!-- Colonne Image (Alterne gauche/droite selon l'index) -->
+                <div class="{% if forloop.counter|divisibleby:2 %}md:order-last{% endif %}">
+                    <div class="rounded-xl overflow-hidden border border-white/30 shadow-lg">
+                        {% image block.value.image fill-800x600 as img %}
+                        <img src="{{ img.url }}" alt="{{ img.alt }}" class="w-full h-auto object-cover">
+                    </div>
+                </div>
+                
+                <!-- Colonne Texte -->
+                <div class="{% if forloop.counter|divisibleby:2 %}md:pr-8{% else %}md:pl-8{% endif %}">
+                    <h2 class="section-title text-2xl md:text-3xl text-white mb-4">{{ block.value.title }}</h2>
+                    <div class="prose prose-invert prose-gray max-w-none text-gray-200 text-sm md:text-base leading-relaxed">
+                        {{ block.value.paragraph|richtext }}
+                    </div>
+                </div>
+                
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock content %}

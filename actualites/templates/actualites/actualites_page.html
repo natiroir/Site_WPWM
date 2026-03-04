@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block body_class %}template-actualites{% endblock %}
+
+{% block hero %}
+<div class="pt-32 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col items-center justify-center">
+    <h1 class="text-5xl md:text-7xl text-center mb-4 font-serif text-white tracking-widest uppercase leading-tight" style="text-shadow: 0 0 20px rgba(255,255,255,0.2);">
+        {{ page.main_title|linebreaksbr }}
+    </h1>
+    {% if page.subtitle %}
+    <p class="text-xl md:text-2xl text-center text-white font-medium tracking-wide mt-2">
+        {{ page.subtitle }}
+    </p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    {% if page.actu_items.all %}
+    <div class="relative">
+
+        <!-- Ligne verticale gauche -->
+        <div class="absolute left-0 top-0 bottom-0 w-px bg-white/15" style="left: 0;"></div>
+
+        <div class="space-y-0">
+            {% for item in page.actu_items.all %}
+            <div class="relative pl-8 pb-16">
+
+                <!-- Point sur la ligne -->
+                <div class="absolute left-0 top-1 w-2 h-2 rounded-full bg-white/60 -translate-x-1/2"></div>
+
+                <!-- Date + Titre -->
+                <p class="text-white/70 text-sm font-medium mb-2 tracking-wide">
+                    {{ item.date|date:"d/m/Y" }}
+                </p>
+                {% if item.titre %}
+                <h2 class="section-title text-xl text-white mb-5">{{ item.titre }}</h2>
+                {% endif %}
+
+                <!-- Contenu : texte + image alternant -->
+                {% if item.image %}
+                    {% if forloop.counter|divisibleby:2 %}
+                    <!-- Image à gauche, texte à droite -->
+                    <div class="flex flex-col md:flex-row gap-8 items-start">
+                        <div class="flex-shrink-0 w-full md:w-56">
+                            {% image item.image original as aimg %}
+                            <img src="{{ aimg.url }}" alt="{{ item.date }}"
+                                 class="w-full rounded-2xl border border-white/20 shadow-lg object-cover">
+                        </div>
+                        <div class="flex-1 prose prose-invert prose-sm max-w-none text-gray-300 leading-relaxed md:text-center">
+                            {{ item.texte|richtext }}
+                        </div>
+                    </div>
+                    {% else %}
+                    <!-- Texte à gauche, image à droite -->
+                    <div class="flex flex-col md:flex-row gap-8 items-start">
+                        <div class="flex-1 prose prose-invert prose-sm max-w-none text-gray-300 leading-relaxed">
+                            {{ item.texte|richtext }}
+                        </div>
+                        <div class="flex-shrink-0 w-full md:w-56">
+                            {% image item.image original as aimg %}
+                            <img src="{{ aimg.url }}" alt="{{ item.date }}"
+                                 class="w-full rounded-2xl border border-white/20 shadow-lg object-cover">
+                        </div>
+                    </div>
+                    {% endif %}
+                {% else %}
+                <!-- Texte seul -->
+                <div class="prose prose-invert prose-sm max-w-none text-gray-300 leading-relaxed">
+                    {{ item.texte|richtext }}
+                </div>
+                {% endif %}
+
+                <!-- Séparateur -->
+                {% if not forloop.last %}
+                <hr class="mt-12 border-white/10">
+                {% endif %}
+
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% else %}
+    <p class="text-center text-gray-400 text-lg py-16">Aucune actualité pour le moment.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

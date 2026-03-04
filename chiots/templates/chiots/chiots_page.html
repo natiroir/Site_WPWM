@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block body_class %}template-chiots{% endblock %}
+
+{% block hero %}
+<div class="pt-32 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col items-center justify-center">
+    <h1 class="text-5xl md:text-7xl text-center mb-4 font-serif text-white tracking-widest uppercase leading-tight" style="text-shadow: 0 0 20px rgba(255,255,255,0.2);">
+        {{ page.main_title|linebreaksbr }}
+    </h1>
+    {% if page.subtitle %}
+    <p class="text-xl md:text-2xl text-center text-white font-medium tracking-wide mt-2">
+        {{ page.subtitle }}
+    </p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+    <!-- Portées disponibles -->
+    {% if mariages %}
+    <div class="space-y-10">
+        {% for mariage in mariages %}
+            {% include "chiots/includes/mariage_card.html" with mariage=mariage show_btn=True %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-center text-gray-400 text-lg py-10">Aucune portée disponible pour le moment.</p>
+    {% endif %}
+
+    <!-- Mariages à venir -->
+    {% if mariages_a_venir %}
+    <div class="mt-24">
+        <h2 class="section-title text-4xl md:text-5xl text-center text-white mb-12" style="text-shadow: 0 0 20px rgba(255,255,255,0.2);">
+            Mariage à venir
+        </h2>
+        <div class="space-y-10">
+            {% for mariage in mariages_a_venir %}
+                {% include "chiots/includes/mariage_avenir_card.html" with mariage=mariage %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,350 @@
+{% load static wagtailcore_tags wagtailuserbar tailwind_cli %}
+
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8" />
+        <title>
+            {% block title %}
+            {% if page.seo_title %}{{ page.seo_title }}{% else %}{{ page.title }}{% endif %}
+            {% endblock %}
+            {% block title_suffix %}
+            {% wagtail_site as current_site %}
+            {% if current_site and current_site.site_name %}- {{ current_site.site_name }}{% endif %}
+            {% endblock %}
+        </title>
+        {% if page.search_description %}
+        <meta name="description" content="{{ page.search_description }}" />
+        {% endif %}
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+        {# Force all links in the live preview panel to be opened in a new tab #}
+        {% if request.in_preview_panel %}
+        <base target="_blank">
+        {% endif %}
+
+        {# Google Fonts #}
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Cinzel:wght@600;700;900&display=swap" rel="stylesheet">
+
+        {# Tailwind CSS #}
+        {% tailwind_css %}
+
+        {# Global stylesheets #}
+        <link rel="stylesheet" type="text/css" href="{% static 'css/wpwm.css' %}">
+
+        {% block extra_css %}
+        {# Override this in templates to add extra stylesheets #}
+        {% endblock %}
+        
+        <style>
+            body {
+                font-family: 'Inter', sans-serif;
+            }
+            h1, h2, h3, h4, h5, h6, .font-serif {
+                font-family: 'Midtown Groveed', serif;
+            }
+            .section-title {
+                font-family: 'Cinzel', serif;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+        </style>
+    </head>
+
+    <body class="text-gray-100 min-h-screen flex flex-col {% block body_class %}{% endblock %}">
+        {% wagtailuserbar %}
+        
+        <!-- Fond dégradé dynamique (début de lever de soleil nordique) -->
+        <div class="fixed inset-0 z-[-2] pointer-events-none" id="dynamic-bg" style="background: linear-gradient(to bottom, #050b14 0%, #0a192f 50%, #1e3a5f 100%); background-size: 100% 300%; background-position: 0% 0%;"></div>
+
+        <!-- Conteneur pour les étoiles générées en JS (fixe au scroll) -->
+        <div id="stars-container" class="fixed inset-0 z-[-1] pointer-events-none overflow-hidden"></div>
+
+        <!-- Hero Section (Titre au-dessus de la navbar) -->
+        {% block hero %}{% endblock %}
+
+        <!-- Navbar Sticky -->
+        <header class="sticky top-0 z-50 transition-all duration-300 bg-transparent backdrop-blur-md pt-6 pb-2">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center">
+                    <!-- Logo -->
+                    <div class="flex-shrink-0">
+                        <a href="/" class="text-xl font-bold tracking-widest text-white">LOGO</a>
+                    </div>
+                    
+                    <!-- Liens de navigation (desktop) -->
+                    <nav class="hidden md:flex space-x-4 lg:space-x-6">
+                        <a href="{{ nav_accueil_url|default:'/' }}" class="text-sm font-medium text-white border border-white rounded-full px-8 py-2 hover:bg-white hover:text-black transition">Accueil</a>
+                        <a href="{{ nav_actu_url|default:'#' }}" class="text-sm font-medium text-white border border-white rounded-full px-8 py-2 hover:bg-white hover:text-black transition">Actualités</a>
+                        <a href="{{ nav_reproducteurs_url|default:'#' }}" class="text-sm font-medium text-white border border-white rounded-full px-8 py-2 hover:bg-white hover:text-black transition">Reproducteurs</a>
+                        <a href="{{ nav_chiots_url|default:'#' }}" class="text-sm font-medium text-white border border-white rounded-full px-8 py-2 hover:bg-white hover:text-black transition">Chiots</a>
+                        <a href="{{ nav_contact_url|default:'#' }}" class="text-sm font-medium text-white border border-white rounded-full px-8 py-2 hover:bg-white hover:text-black transition">Contact</a>
+                    </nav>
+
+                    <!-- Bouton hamburger (mobile) -->
+                    <button id="mobile-menu-btn" class="md:hidden flex flex-col justify-center items-center w-10 h-10 space-y-1.5 focus:outline-none" aria-label="Menu">
+                        <span class="hamburger-line block w-6 h-0.5 bg-white transition-all duration-300"></span>
+                        <span class="hamburger-line block w-6 h-0.5 bg-white transition-all duration-300"></span>
+                        <span class="hamburger-line block w-6 h-0.5 bg-white transition-all duration-300"></span>
+                    </button>
+                </div>
+                <!-- Ligne séparatrice -->
+                <hr class="border-gray-700 mt-6 mb-0">
+
+                <!-- Menu mobile déroulant -->
+                <nav id="mobile-menu" style="display:none;" class="md:hidden flex-col space-y-2 py-4">
+                    <a href="{{ nav_accueil_url|default:'/' }}" class="text-sm font-medium text-white border border-white rounded-full px-6 py-2 text-center hover:bg-white hover:text-black transition">Accueil</a>
+                    <a href="{{ nav_actu_url|default:'#' }}" class="text-sm font-medium text-white border border-white rounded-full px-6 py-2 text-center hover:bg-white hover:text-black transition">Actualités</a>
+                    <a href="{{ nav_reproducteurs_url|default:'#' }}" class="text-sm font-medium text-white border border-white rounded-full px-6 py-2 text-center hover:bg-white hover:text-black transition">Reproducteurs</a>
+                    <a href="{{ nav_chiots_url|default:'#' }}" class="text-sm font-medium text-white border border-white rounded-full px-6 py-2 text-center hover:bg-white hover:text-black transition">Chiots</a>
+                    <a href="{{ nav_contact_url|default:'#' }}" class="text-sm font-medium text-white border border-white rounded-full px-6 py-2 text-center hover:bg-white hover:text-black transition">Contact</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Contenu principal -->
+        <main class="flex-grow pb-32 md:pb-48">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Footer avec effet forêt/montagne -->
+        <footer class="mt-24 relative">
+            <!-- Forme SVG Forêt/Montagne -->
+            <div class="absolute top-0 left-0 w-full overflow-hidden leading-none transform -translate-y-full">
+                <svg class="relative block w-full h-[140px] md:h-[200px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 150" preserveAspectRatio="none">
+                    <!-- Arrière-plan (montagnes lointaines, irrégulières) -->
+                    <path d="M0,150 L0,100 L30,75 L55,95 L80,55 L110,85 L145,38 L175,68 L205,45 L240,72 L280,20 L310,55 L345,15 L375,48 L410,8 L445,42 L480,22 L515,58 L555,12 L590,45 L625,5 L660,38 L700,18 L735,50 L770,28 L810,62 L845,35 L880,70 L915,42 L955,78 L990,52 L1025,88 L1060,65 L1095,95 L1130,72 L1165,102 L1200,85 L1200,150 Z" class="fill-[#0f172a] opacity-60"></path>
+                    <!-- Premier plan (sapins irréguliers) -->
+                    <path d="M0,150 L0,120 L15,90 L28,112 L38,72 L52,100 L60,58 L75,88 L82,42 L95,70 L105,28 L118,55 L128,15 L140,45 L152,5 L163,38 L175,18 L185,48 L198,8 L212,42 L222,22 L235,52 L248,30 L258,62 L272,18 L285,50 L295,28 L308,60 L320,35 L332,68 L345,40 L358,75 L368,48 L382,82 L392,55 L405,35 L418,65 L430,42 L442,78 L455,50 L467,88 L478,60 L490,42 L502,72 L515,48 L528,85 L538,58 L552,32 L564,62 L578,38 L590,70 L600,45 L613,80 L625,52 L638,28 L650,58 L663,35 L675,65 L688,42 L700,75 L712,50 L725,25 L737,55 L750,30 L762,62 L775,38 L788,72 L800,45 L812,80 L825,55 L838,30 L850,60 L863,38 L875,70 L888,48 L900,82 L912,55 L925,30 L937,65 L950,40 L962,72 L975,48 L988,85 L1000,58 L1012,35 L1025,68 L1038,42 L1050,78 L1062,52 L1075,30 L1088,62 L1100,38 L1112,70 L1125,48 L1138,88 L1150,60 L1162,38 L1175,72 L1188,50 L1200,80 L1200,150 Z" class="fill-[#0a1120]"></path>
+                </svg>
+            </div>
+            
+            <div class="bg-[#0a1120] pt-12 pb-12">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-sm text-gray-300">
+                        <!-- Colonne 1 -->
+                        <div>
+                            <h3 class="text-lg font-bold text-white mb-6">Réservation & Tarif</h3>
+                            <ul class="space-y-3">
+                                <li><a href="{{ nav_chiots_url|default:'#' }}" class="hover:text-white transition">Choisir votre chiot husky</a></li>
+                                <li><a href="{{ nav_chiots_url|default:'#' }}" class="hover:text-white transition">Découvrir les futurs portées</a></li>
+                                <li><a href="{{ nav_contact_url|default:'#' }}" class="hover:text-white transition">Rencontrer les reproducteurs</a></li>
+                                <li><a href="{{ nav_contact_url|default:'#' }}" class="hover:text-white transition">Nous contacter</a></li>
+                            </ul>
+                        </div>
+
+                        <!-- Colonne 2 -->
+                        <div>
+                            <h3 class="text-lg font-bold text-white mb-6">Contact</h3>
+                            <ul class="space-y-3">
+                                <li>Rte de Salbris,</li>
+                                <li>41210 Marcilly-en-Gault</li>
+                                <li class="pt-2">Tél : 06 30 72 10 28</li>
+                                <li>Mail : <a href="mailto:adress.mail@xyz.com" class="hover:text-white transition">adress.mail@xyz.com</a></li>
+                            </ul>
+                        </div>
+
+                        <!-- Colonne 3 -->
+                        <div>
+                            <h3 class="text-lg font-bold text-white mb-6">Mieux nous connaître</h3>
+                            <ul class="space-y-3">
+                                <li><a href="{{ nav_actu_url|default:'#' }}" class="hover:text-white transition">Curieux d'en découvrir davantage ?</a></li>
+                                <li>Retrouvez-nous sur <a href="#" class="text-white font-bold hover:underline">Instagram</a> et <a href="#" class="text-white font-bold hover:underline">Facebook</a></li>
+                                <li>pour suivre nos nouveautés et notre quotidien !</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Bas de footer -->
+                    <div class="mt-12 pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+                        <p>© Who Play With Moonlight 2025 - tous droits réservés</p>
+                        <a href="#" class="hover:text-white transition">Mentions légales</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        {# Global javascript #}
+        <script type="text/javascript" src="{% static 'js/wpwm.js' %}"></script>
+
+        <script>
+            // Script pour faire défiler le dégradé de fond en fonction du scroll
+            document.addEventListener('scroll', function() {
+                const bg = document.getElementById('dynamic-bg');
+                const scrollPosition = window.scrollY;
+                const maxScroll = document.body.scrollHeight - window.innerHeight;
+                
+                // Calculer le pourcentage de scroll (de 0 à 100)
+                let scrollPercentage = 0;
+                if (maxScroll > 0) {
+                    scrollPercentage = (scrollPosition / maxScroll) * 100;
+                }
+
+                // Déplacer la position du background de 0% (haut) à 100% (bas)
+                bg.style.backgroundPosition = `0% ${scrollPercentage}%`;
+            });
+
+            // Script pour générer des étoiles aléatoires sans lueur
+            document.addEventListener('DOMContentLoaded', function() {
+                const starsContainer = document.getElementById('stars-container');
+                const numberOfStars = 200; // Tu peux ajuster ce nombre
+
+                for (let i = 0; i < numberOfStars; i++) {
+                    const star = document.createElement('div');
+                    
+                    // Position aléatoire
+                    const x = Math.random() * 100;
+                    const y = Math.random() * 100;
+                    
+                    // Taille aléatoire (très petite, entre 1px et 2.5px)
+                    const size = Math.random() * 1.5 + 1;
+                    
+                    // Opacité aléatoire pour donner de la profondeur
+                    const opacity = Math.random() * 0.8 + 0.2;
+
+                    // Style de l'étoile (carré/rond blanc pur, sans box-shadow)
+                    star.style.position = 'absolute';
+                    star.style.left = `${x}%`;
+                    star.style.top = `${y}%`;
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    star.style.backgroundColor = 'white';
+                    star.style.opacity = opacity;
+                    star.style.borderRadius = '50%'; // Pour des étoiles rondes
+
+                    starsContainer.appendChild(star);
+                }
+            });
+        </script>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const menuBtn = document.getElementById('mobile-menu-btn');
+                const mobileMenu = document.getElementById('mobile-menu');
+                if (!menuBtn || !mobileMenu) return;
+                const hamburgerLines = menuBtn.querySelectorAll('.hamburger-line');
+
+                function openMenu() {
+                    mobileMenu.style.display = 'flex';
+                    hamburgerLines[0].style.transform = 'translateY(8px) rotate(45deg)';
+                    hamburgerLines[1].style.opacity = '0';
+                    hamburgerLines[2].style.transform = 'translateY(-8px) rotate(-45deg)';
+                }
+
+                function closeMenu() {
+                    mobileMenu.style.display = 'none';
+                    hamburgerLines[0].style.transform = '';
+                    hamburgerLines[1].style.opacity = '1';
+                    hamburgerLines[2].style.transform = '';
+                }
+
+                menuBtn.addEventListener('click', function () {
+                    if (mobileMenu.style.display === 'flex') {
+                        closeMenu();
+                    } else {
+                        openMenu();
+                    }
+                });
+
+                // Fermer le menu si on clique sur un lien
+                mobileMenu.querySelectorAll('a').forEach(function(link) {
+                    link.addEventListener('click', closeMenu);
+                });
+
+                // Fermer le menu quand on passe en desktop
+                window.addEventListener('resize', function () {
+                    if (window.innerWidth >= 768) {
+                        closeMenu();
+                    }
+                });
+            });
+        </script>
+
+        {% block extra_js %}
+        {# Override this in templates to add extra javascript #}
+        {% endblock %}
+
+        <script>
+            // ── Carrousel chiots (multi-items) ──
+            const carouselState = {};
+
+            function getVisible(id) {
+                const el = document.getElementById('carousel-' + id);
+                if (!el) return 1;
+                const w = el.offsetWidth;
+                if (w >= 680) return 3;
+                if (w >= 380) return 2;
+                return 1;
+            }
+
+            function toggleChiotsPanel(id) {
+                const panel = document.getElementById('chiots-panel-' + id);
+                const arrow = document.getElementById('btn-arrow-' + id);
+                if (!panel) return;
+                const isOpen = panel.style.display !== 'none' && panel.style.display !== '';
+                if (isOpen) {
+                    panel.style.display = 'none';
+                    if (arrow) arrow.style.transform = '';
+                } else {
+                    panel.style.display = 'block';
+                    if (arrow) arrow.style.transform = 'rotate(180deg)';
+                    carouselState[id] = 0;
+                    updateCarousel(id);
+                }
+            }
+
+            function updateCarousel(id) {
+                const container = document.getElementById('carousel-' + id);
+                const track = document.getElementById('carousel-track-' + id);
+                if (!track || !container) return;
+                const visible = getVisible(id);
+                const total = track.children.length;
+                const maxIdx = Math.max(0, total - visible);
+                if (!carouselState[id]) carouselState[id] = 0;
+                carouselState[id] = Math.min(carouselState[id], maxIdx);
+                const itemWidth = container.offsetWidth / visible;
+                Array.from(track.children).forEach(function(child) {
+                    child.style.minWidth = itemWidth + 'px';
+                    child.style.maxWidth = itemWidth + 'px';
+                });
+                track.style.transform = 'translateX(-' + (carouselState[id] * itemWidth) + 'px)';
+                document.querySelectorAll('.carousel-dot-' + id).forEach(function(dot, i) {
+                    dot.style.display = i <= maxIdx ? '' : 'none';
+                    dot.classList.toggle('bg-white', i === carouselState[id]);
+                    dot.classList.toggle('bg-white/30', i !== carouselState[id]);
+                });
+            }
+
+            function nextSlide(id) {
+                const track = document.getElementById('carousel-track-' + id);
+                if (!track) return;
+                const maxIdx = Math.max(0, track.children.length - getVisible(id));
+                carouselState[id] = Math.min((carouselState[id] || 0) + 1, maxIdx);
+                updateCarousel(id);
+            }
+
+            function prevSlide(id) {
+                carouselState[id] = Math.max((carouselState[id] || 0) - 1, 0);
+                updateCarousel(id);
+            }
+
+            function goToSlide(id, idx) {
+                const track = document.getElementById('carousel-track-' + id);
+                if (!track) return;
+                const maxIdx = Math.max(0, track.children.length - getVisible(id));
+                carouselState[id] = Math.min(idx, maxIdx);
+                updateCarousel(id);
+            }
+
+            window.addEventListener('resize', function() {
+                Object.keys(carouselState).forEach(function(id) {
+                    const panel = document.getElementById('chiots-panel-' + id);
+                    if (panel && panel.style.display !== 'none') updateCarousel(id);
+                });
+            });
+        </script>
+    </body>
+</html>
